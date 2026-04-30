@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSP App — Break Detection Monitoring</title>
+<style>
+:root {
+  --fg: #1f2328;
+  --muted: #59636e;
+  --border: #d1d9e0;
+  --accent: #0969da;
+  --bg: #fff;
+  --code-bg: #eff1f3;
+  --table-alt: #fafbfc;
+  --section-bg: #f6f8fa;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+  color: var(--fg);
+  background: var(--bg);
+  line-height: 1.6;
+  font-size: 16px;
+}
+h1 { font-size: 28px; margin-top: 24px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+h2 { font-size: 22px; margin-top: 32px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+h3 { font-size: 17px; margin-top: 24px; }
+h4 { font-size: 15px; margin-top: 18px; color: var(--muted); }
+p, li { color: var(--fg); }
+.meta { color: var(--muted); font-size: 14px; }
+.meta strong { color: var(--fg); }
+hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+th { background: var(--section-bg); font-weight: 600; }
+tbody tr:nth-child(even) td { background: var(--table-alt); }
+code { font-family: "SF Mono", Consolas, "Liberation Mono", monospace; font-size: 13px; background: var(--code-bg); padding: 2px 5px; border-radius: 4px; }
+pre { background: var(--section-bg); padding: 12px 16px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+pre code { background: transparent; padding: 0; }
+ul, ol { padding-left: 24px; }
+li { margin: 4px 0; }
+strong { font-weight: 600; }
+em { font-style: italic; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+blockquote { border-left: 3px solid var(--border); padding-left: 16px; color: var(--muted); margin: 16px 0; }
+.toc-banner {
+  background: var(--section-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin: 24px 0;
+  font-size: 14px;
+}
+.toc-banner strong { font-size: 14px; }
+.toc-banner a { display: inline-block; margin-right: 14px; }
+.section-divider {
+  margin-top: 56px;
+  padding: 24px 0 0;
+  border-top: 2px solid var(--fg);
+}
+.section-divider .label {
+  display: inline-block;
+  background: var(--fg);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+#spec-container h1 { font-size: 24px; }
+#spec-container h2 { font-size: 20px; }
+#spec-container h3 { font-size: 16px; }
+.loading { color: var(--muted); font-style: italic; }
+footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>CSP App — Break Detection Monitoring (P0)</h1>
+<p class="meta"><strong>Owner:</strong> Himanshu Kumawat &nbsp;•&nbsp; <strong>Status:</strong> Spec drafted, ready for PM review</p>
+
+<div class="toc-banner">
+<strong>On this page:</strong>
+<a href="#summary">Manager summary</a>
+<a href="#full-spec">Full flow spec</a>
+</div>
+
+<h2 id="summary">Context</h2>
+<p>Proactive break detection across all critical CSP app flows. Goal is to know when something is broken end-to-end — not growth, not efficiency, just <em>"is this flow working?"</em></p>
+<p>This work defines <strong>exactly what to monitor</strong>. Analytics will turn that into Snowflake streams and break-detection dashboards.</p>
+
+<hr>
+
+<h2>What's done</h2>
+<p>A flow monitoring spec, derived directly from the locked CSP OS YAMLs:</p>
+<ul>
+<li><strong>8 user-journey flows</strong> covering all 8 P0 modules</li>
+<li><strong>6 cross-system reconciliation flows</strong> for consistency checks no single flow can catch</li>
+<li>Each flow has a trigger, checkpoints (state/artifact + time window), hard-break signals, and OS-silent items flagged for PM closure</li>
+</ul>
+
+<h3>User-journey flows</h3>
+<table>
+<thead><tr><th>#</th><th>Flow</th><th>Modules</th><th>Owner</th></tr></thead>
+<tbody>
+<tr><td>F1</td><td>Lead allocation → Installation → First-light</td><td>Installation, Connection lifecycle</td><td>Installation PM</td></tr>
+<tr><td>F2</td><td>ISP recharge → Wallet credit + Connection resume</td><td>ISP recharge, Wallet, Connection lifecycle</td><td>ISP PM + me</td></tr>
+<tr><td>F3</td><td>Customer deactivation → Asset recovery initiated</td><td>Connection lifecycle, Netbox recovery</td><td>Recovery PM</td></tr>
+<tr><td>F4</td><td>Pickup task lifecycle (open → scan → reward)</td><td>Netbox recovery, Wallet</td><td>Recovery PM + me</td></tr>
+<tr><td>F5</td><td>Wallet withdrawal</td><td>Wallet</td><td>Me</td></tr>
+<tr><td>F6</td><td>Device order → Dispatch → Custody → App visibility</td><td>Netbox list</td><td>Me</td></tr>
+<tr><td>F7</td><td>Service ticket / complaint lifecycle</td><td>Support resolution</td><td>Support PM</td></tr>
+<tr><td>F8</td><td>Per-device deposit ledger</td><td>Deposit ledger</td><td>PM</td></tr>
+</tbody>
+</table>
+
+<h3>Reconciliation flows <span class="meta">(platform-level — owned by me)</span></h3>
+<table>
+<thead><tr><th>#</th><th>Check</th><th>Detects</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Daily wallet ledger reconciliation</td><td>Money drift between entitlement, wallet, liability</td></tr>
+<tr><td>R2</td><td>Custody ↔ Connection binding integrity</td><td>Orphan ACTIVE connections, double-bound devices</td></tr>
+<tr><td>R3</td><td>Complaint resolution signal completeness</td><td>Closed complaints that never emit signal to Quality</td></tr>
+<tr><td>R4</td><td>Compensation credit emission completeness</td><td>Recharges without credits, credits without wallet posting</td></tr>
+<tr><td>R5</td><td>Connection state singularity + stuck-state sweep</td><td>Orphan / stuck connections beyond OS time bounds</td></tr>
+<tr><td>R6</td><td>Deposit ledger conservation</td><td>Per-device ledger drift, stuck PENDING_SETTLEMENT entries</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2>Next steps</h2>
+<table>
+<thead><tr><th>Phase</th><th>Goal</th><th>Owner</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td><strong>1. PM review + signoff</strong></td><td>Get the 4 module PMs to validate their flows + close ~9 OS-silent items</td><td>Me (drives) + 4 PMs</td><td>Locked spec</td></tr>
+<tr><td><strong>2. Source-of-truth mapping</strong></td><td>For each checkpoint, walk code + DB to identify the exact table / event / API that proves it. Flag gaps where no event exists today — Eng to instrument</td><td>Me + Eng counterpart</td><td>Checkpoint → source mapping per flow</td></tr>
+<tr><td><strong>3. Analytics build</strong></td><td>Hand spec + mapping to analytics. Stream sources to Snowflake; build one break-detection dashboard per flow + a reconciliation dashboard</td><td>Analytics (consumes)</td><td>Live dashboards</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2>What's not in scope</h2>
+<ul>
+<li>Growth / conversion / unit-economics monitoring</li>
+<li>DAS (excluded per direction)</li>
+<li>Exit settlement, Enforcement, Visibility, Capacity &amp; Coverage, FPV, Capability Intervention OSes</li>
+<li>Code-level event design — happens in Phase 2</li>
+</ul>
+
+<div class="section-divider" id="full-spec">
+<span class="label">Detailed spec</span>
+<h2 style="margin-top: 0; border: none; padding: 0;">Full flow-by-flow monitoring spec</h2>
+<p class="meta">All 8 user-journey flows + 6 reconciliation flows, with checkpoints, time windows, hard-break signals, and open items.</p>
+</div>
+
+<div id="spec-container" class="loading">Loading detailed spec…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+<script>
+fetch('flow_monitoring_spec.md', { cache: 'no-store' })
+  .then(r => r.ok ? r.text() : Promise.reject(r.status))
+  .then(md => {
+    const container = document.getElementById('spec-container');
+    container.classList.remove('loading');
+    container.innerHTML = marked.parse(md);
+  })
+  .catch(err => {
+    document.getElementById('spec-container').innerHTML =
+      '<p class="meta">Detailed spec couldn\'t load (offline or local-file mode). View it directly: <a href="flow_monitoring_spec.md">flow_monitoring_spec.md</a></p>';
+  });
+</script>
+
+<footer>
+CSP App Break Detection Monitoring &nbsp;•&nbsp; flow definitions for analytics handoff
+</footer>
+
+</body>
+</html>
