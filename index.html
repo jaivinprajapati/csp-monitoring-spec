@@ -87,7 +87,6 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--border
 <p>End-to-end methodology, in order:</p>
 <ol>
 <li><strong>Define flows from locked CSP OS YAMLs</strong> — derive checkpoints (state/artifact + time window) and hard-break signals from OS state machines, events, and invariants.</li>
-<li><strong>Add cross-system reconciliation flows</strong> — consistency checks no single user-journey flow can catch (ledger drift, orphan states, missing signals).</li>
 <li><strong>Get per-module PM signoff</strong> — each flow has an owning PM who validates checkpoints and closes OS-silent items.</li>
 <li><strong>Map each checkpoint to a source of truth in code / DB</strong> — walk the codebase to identify the exact table / event / API that proves each checkpoint. Flag gaps for engineering instrumentation.</li>
 <li><strong>Hand off to analytics for dashboards</strong> — stream sources to Snowflake; analytics builds break-detection views (one per flow + a reconciliation dashboard).</li>
@@ -96,7 +95,7 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--border
 <hr>
 
 <h2>What's done</h2>
-<p>A flow monitoring spec, derived directly from the locked CSP OS YAMLs (steps 1–2 above):</p>
+<p>A flow monitoring spec, derived directly from the locked CSP OS YAMLs:</p>
 <ul>
 <li><strong>8 user-journey flows</strong> covering all 8 P0 modules</li>
 <li><strong>6 cross-system reconciliation flows</strong> for consistency checks no single flow can catch</li>
