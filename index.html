@@ -48,16 +48,6 @@ em { font-style: italic; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 blockquote { border-left: 3px solid var(--border); padding-left: 16px; color: var(--muted); margin: 16px 0; }
-.toc-banner {
-  background: var(--section-bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 14px 18px;
-  margin: 24px 0;
-  font-size: 14px;
-}
-.toc-banner strong { font-size: 14px; }
-.toc-banner a { display: inline-block; margin-right: 14px; }
 .section-divider {
   margin-top: 56px;
   padding: 24px 0 0;
@@ -85,22 +75,28 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--border
 <body>
 
 <h1>CSP App — Break Detection Monitoring (P0)</h1>
-<p class="meta"><strong>Owner:</strong> Himanshu Kumawat &nbsp;•&nbsp; <strong>Status:</strong> Spec drafted, ready for PM review</p>
+<p class="meta"><strong>Owner:</strong> Jaivin Prajapati &nbsp;•&nbsp; <strong>Status:</strong> Spec drafted, ready for PM review</p>
 
-<div class="toc-banner">
-<strong>On this page:</strong>
-<a href="#summary">Manager summary</a>
-<a href="#full-spec">Full flow spec</a>
-</div>
-
-<h2 id="summary">Context</h2>
+<h2>Context</h2>
 <p>Proactive break detection across all critical CSP app flows. Goal is to know when something is broken end-to-end — not growth, not efficiency, just <em>"is this flow working?"</em></p>
 <p>This work defines <strong>exactly what to monitor</strong>. Analytics will turn that into Snowflake streams and break-detection dashboards.</p>
 
 <hr>
 
+<h2>Approach</h2>
+<p>End-to-end methodology, in order:</p>
+<ol>
+<li><strong>Define flows from locked CSP OS YAMLs</strong> — derive checkpoints (state/artifact + time window) and hard-break signals from OS state machines, events, and invariants.</li>
+<li><strong>Add cross-system reconciliation flows</strong> — consistency checks no single user-journey flow can catch (ledger drift, orphan states, missing signals).</li>
+<li><strong>Get per-module PM signoff</strong> — each flow has an owning PM who validates checkpoints and closes OS-silent items.</li>
+<li><strong>Map each checkpoint to a source of truth in code / DB</strong> — walk the codebase to identify the exact table / event / API that proves each checkpoint. Flag gaps for engineering instrumentation.</li>
+<li><strong>Hand off to analytics for dashboards</strong> — stream sources to Snowflake; analytics builds break-detection views (one per flow + a reconciliation dashboard).</li>
+</ol>
+
+<hr>
+
 <h2>What's done</h2>
-<p>A flow monitoring spec, derived directly from the locked CSP OS YAMLs:</p>
+<p>A flow monitoring spec, derived directly from the locked CSP OS YAMLs (steps 1–2 above):</p>
 <ul>
 <li><strong>8 user-journey flows</strong> covering all 8 P0 modules</li>
 <li><strong>6 cross-system reconciliation flows</strong> for consistency checks no single flow can catch</li>
@@ -111,18 +107,18 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--border
 <table>
 <thead><tr><th>#</th><th>Flow</th><th>Modules</th><th>Owner</th></tr></thead>
 <tbody>
-<tr><td>F1</td><td>Lead allocation → Installation → First-light</td><td>Installation, Connection lifecycle</td><td>Installation PM</td></tr>
-<tr><td>F2</td><td>ISP recharge → Wallet credit + Connection resume</td><td>ISP recharge, Wallet, Connection lifecycle</td><td>ISP PM + me</td></tr>
-<tr><td>F3</td><td>Customer deactivation → Asset recovery initiated</td><td>Connection lifecycle, Netbox recovery</td><td>Recovery PM</td></tr>
-<tr><td>F4</td><td>Pickup task lifecycle (open → scan → reward)</td><td>Netbox recovery, Wallet</td><td>Recovery PM + me</td></tr>
-<tr><td>F5</td><td>Wallet withdrawal</td><td>Wallet</td><td>Me</td></tr>
-<tr><td>F6</td><td>Device order → Dispatch → Custody → App visibility</td><td>Netbox list</td><td>Me</td></tr>
-<tr><td>F7</td><td>Service ticket / complaint lifecycle</td><td>Support resolution</td><td>Support PM</td></tr>
-<tr><td>F8</td><td>Per-device deposit ledger</td><td>Deposit ledger</td><td>PM</td></tr>
+<tr><td>F1</td><td>Lead allocation → Installation → First-light</td><td>Installation, Connection lifecycle</td><td>Ashish Raj + Akhil</td></tr>
+<tr><td>F2</td><td>ISP recharge → Wallet credit + Connection resume</td><td>ISP recharge, Wallet, Connection lifecycle</td><td>Varun</td></tr>
+<tr><td>F3</td><td>Customer deactivation → Asset recovery initiated</td><td>Connection lifecycle, Netbox recovery</td><td>Bhavin</td></tr>
+<tr><td>F4</td><td>Pickup task lifecycle (open → scan → reward)</td><td>Netbox recovery, Wallet</td><td>Bhavin</td></tr>
+<tr><td>F5</td><td>Wallet withdrawal</td><td>Wallet</td><td>Jaivin</td></tr>
+<tr><td>F6</td><td>Device order → Dispatch → Custody → App visibility</td><td>Netbox list</td><td>Bhavin</td></tr>
+<tr><td>F7</td><td>Service ticket / complaint lifecycle</td><td>Support resolution</td><td>Yash Rana</td></tr>
+<tr><td>F8</td><td>Per-device deposit ledger</td><td>Deposit ledger</td><td>Jaivin</td></tr>
 </tbody>
 </table>
 
-<h3>Reconciliation flows <span class="meta">(platform-level — owned by me)</span></h3>
+<h3>Reconciliation flows <span class="meta">(platform-level — owned by Jaivin)</span></h3>
 <table>
 <thead><tr><th>#</th><th>Check</th><th>Detects</th></tr></thead>
 <tbody>
@@ -141,8 +137,8 @@ footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--border
 <table>
 <thead><tr><th>Phase</th><th>Goal</th><th>Owner</th><th>Output</th></tr></thead>
 <tbody>
-<tr><td><strong>1. PM review + signoff</strong></td><td>Get the 4 module PMs to validate their flows + close ~9 OS-silent items</td><td>Me (drives) + 4 PMs</td><td>Locked spec</td></tr>
-<tr><td><strong>2. Source-of-truth mapping</strong></td><td>For each checkpoint, walk code + DB to identify the exact table / event / API that proves it. Flag gaps where no event exists today — Eng to instrument</td><td>Me + Eng counterpart</td><td>Checkpoint → source mapping per flow</td></tr>
+<tr><td><strong>1. PM review + signoff</strong></td><td>Get module PMs to validate their flows + close ~9 OS-silent items</td><td>Jaivin (drives) + module PMs</td><td>Locked spec</td></tr>
+<tr><td><strong>2. Source-of-truth mapping</strong></td><td>For each checkpoint, walk code + DB to identify the exact table / event / API that proves it. Flag gaps where no event exists today — Eng to instrument</td><td>Jaivin + Eng counterpart</td><td>Checkpoint → source mapping per flow</td></tr>
 <tr><td><strong>3. Analytics build</strong></td><td>Hand spec + mapping to analytics. Stream sources to Snowflake; build one break-detection dashboard per flow + a reconciliation dashboard</td><td>Analytics (consumes)</td><td>Live dashboards</td></tr>
 </tbody>
 </table>
